@@ -1,0 +1,602 @@
+---
+title: "Prevalent features for predicting vaccine usage in Australia and
+the United Kingdom during the COVID-19 pandemic."
+subtitle: "Part B Report"
+author: "Alexander Lawrence; a1826179"
+date: "2026-08-04"
+output:
+  pdf_document:
+      number_sections: true
+header-includes:
+   - \usepackage{pdflscape}
+   - \usepackage{float}
+bibliography: Bib_Lawrence_A.bib
+geometry: "top=20mm, left=20mm, right=20mm, bottom=20mm"
+fontsize: 12pt
+---
+
+\newtheorem{theorem}{Theorem}
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Project supervisor: Anthony Mays
+
+# Declaration
+
+In submitting this work I am indicating that I have read the University's Academic Integrity Policy. I declare that all material in this assessment is my own work except where there is clear acknowledgement and reference to the work of others. I give permission for this work to be reproduced and submitted to other academic staff for educational purposes.
+
+# Abstract
+
+Global vaccination programmes were essential for mitigating the effects of the COVID-19 pandemic. These programmes were reliant on an individual's adherence based on multiple factors. Current methodology uses predictive models to determine and better understand these factors to provide effective vaccine rollouts. These models are typically limited to a national context, reducing generalisability and so potentially costing thousand of lives through reduced effectiveness of a coordinated global pandemic response. To address this limitation, a methodology using cross-sectional survey data from Australia and from the United Kingdom as inputs to predictive models was proposed. The models used for this study were logistic regression, random forest and XGBoost models. Random forest and XGBoost models were found to outperform for predictions of vaccine usage based on the survey data. The study discovered that vaccine-related features were prominent for determining vaccine usage in a bi-national context. For an effective future global pandemic response, the study recommends reinforcing public trust in vaccine programmes through publicly announcing accurate information on vaccine efficacy while equally providing evidence of the absence of vaccine side effects. While alignment was observed between the results and those of the literature review, it is suggested that a more diverse range of data is required to confirm the applicability of national results to an international future pandemic response.
+
+\newpage
+
+# Introduction
+
+The emergence of the COVID-19 outbreak in late 2019 quickly evolved into a highly contagious pandemic, severely impacting the global population. In response to this unprecedented crisis, scientific communities researched and rapidly delivered a vaccine for rollout through national health programmes. However, public health authorities required widespread global vaccine uptake to suppress the spread of the virus, which is fundamentally dependent on behavioural, psychological, and socioeconomic determinants including public trust in institutional authorities, individual risk perception, and national vaccine supply constraints.
+
+To explore important determinants of vaccine uptake for an effective future pandemic response, current methods use predictive machine learning models, health belief frameworks, and dynamic network perspectives to analyse cross-sectional survey data. While these methods provide valuable insights into vaccine uptake, a large limitation exists regarding the generalisability of determinants across diverse national contexts, with studies being national rather than international. Influences such as culture and climate, for example, risk being analysed in national isolation rather than in an international context. This limitation may reduce global vaccine rollout efficacy, potentially costing thousands of lives. This study proposes to address this limitation through investigation guided by the following research question: *What are the prevalent features for predicting vaccine usage in Australia and the United Kingdom during the COVID-19 pandemic?*
+
+The study introduces cross-sectional survey data on public behaviour in response to the COVID-19 pandemic from Australia and from the United Kingdom into individual machine learning algorithms, namely logistic regression, random forest, and XGBoost models. Following hyperparameter tuning, final versions of these models generate feature importance profiles for an informed discussion on improving the generalisability of a future global pandemic response. Through the proposed methodology, the study recommends that vaccine-related features are prominent for determining vaccine usage. For an effective future global pandemic response, the study finds that reinforcing public trust in vaccine programmes through publicly announcing accurate information on vaccine efficacy while equally providing evidence of the absence of vaccine side effects is recommended.
+
+# Background
+
+Coronavirus was a highly contagious virus that originated in 2019 before rapidly spreading across the globe. The disease, better known as COVID-19, provoked a range of symptoms including coughs, fevers, fatigue, sore throat, and shortness of breath. Severe cases of COVID-19 frequently resulted in fatalities. To mitigate COVID-19 transmission, the adoption of protective behaviours was essential. Protective behaviours included:
+
+  - wearing of face masks,
+
+  - frequent use of hand sanitiser,
+
+  - social distancing,
+
+  - enforcement of government public health mandates,
+
+  - vaccination programmes.
+
+Naturally, with the virus being observed across all societal groups, all forms of protective behaviour needed to be equitable and inclusive. However, individual adherence to protective behaviour varied widely throughout society. 
+
+## Literature Review
+
+During the COVID-19 pandemic, vaccinations were a protective behaviour strategy to mitigate virus transmission. Vaccination activated the human immune response against COVID-19. Understanding factors that influenced individual vaccination compliance is crucial for effective planning for a future pandemic response. The following literature review subsections evaluate research based on vaccination uptake, research gaps and technical limitations.
+
+### Certain Themes Associated With Predictors of Vaccination Uptake
+
+Current academic literature regarding vaccination uptake during the COVID-19 pandemic focuses heavily on identifying behavioural and social drivers of vaccine hesitancy and recognising sociodemographic disparities to optimise vaccination programmes. Understanding these factors is crucial for effectively mitigating the spread of COVID-19 and protecting vulnerable individuals in the community. To explore these factors, the following review is structured across three themes; behavioural drivers, sociodemographic disparities, and institutional trust regarding vaccination uptake.
+
+Behavioural drivers were observed to be reliable predictors for vaccination uptake across different countries. The research paper [@yuan2024, p.1] adopted a dynamic and network perspective with cross-sectional surveys to explore determinants of COVID-19 vaccine uptake and their interconnections in Hong Kong. It was observed that vaccination confidence attitudes shifted over time; these attitudes being a critical determinant in vaccination uptake. A similar finding is found in [@thorpe2024, p.3--5] which used online survey data with information on current behaviours, well-being, healthcare experiences, and attitudes regarding the COVID-19 pandemic to develop multiple logistic regression models. This article suggests that attitudes and intentions towards COVID-19 vaccines were important predictors of vaccine uptake for US adults. Furthermore, the research proposes that early vaccination uptake was associated with higher COVID-19 risk perceptions. Another research article with a similar outcome is [@voloshin2025, p.1] which indicates that following the lifting of mandates, perceived severity of COVID-19 was consistently predicting vaccine uptake. While these studies suggest that behavioural drivers are predictors of vaccination uptake, the investigations relied heavily on self-reported survey data. With self-reported data being the most viable method to capture large amounts of personal data on behavioural drivers of COVID-19 vaccine uptake, it is important to investigate samples from different countries to find generalisability in the findings.
+
+While the literature indicates that individual behavioural drivers were associated with vaccination uptake, this trend was equally observed in specific sociodemographic groups. In [@yuan2024, p.1], a higher educational attainment and a married status were associated with primary and booster vaccine uptake.  A similar finding was found in [@mondal2021, p.1], which used a nationwide US-based survey study to generate Chi-squared tests to estimate differences in vaccine acceptance among sociodemographic subgroups. Furthermore, logistic regression and neural networks determined the predictors of relative significance. It was highlighted that education, ethnicity, and age significantly influenced COVID-19 vaccine acceptance. Reinforcing this trend, [@pijpers2023, p.1] used a retrospective database study of the Dutch population with a random forest model to identify age, personal income, socioeconomic position, and migration status as important determinants of COVID-19 vaccination uptake. While these studies highlight a range of sociodemographic determinants for COVID-19 vaccination uptake, they are in themselves limited to national data. A reliance on national samples alone has the potential to adversely limit the generalisability of determinants associated with vaccine uptake for a future global pandemic response.
+
+Expanding the research beyond behavioural drivers and sociodemographic disparities, trust in institutions was observed to be an important factor of COVID-19 vaccination uptake. In [@yuan2024, p.1], a further finding indicated that trust in government acts as a bridging factor for variables associated with vaccine confidence attitudes, which closely linked to vaccine uptake. In the research article [@cao2024, p.1], a longitudinal series of web-based surveys of individuals in Japan was used, with a determinant analysis for vaccination being performed through multiple logistic regression. The research demonstrated that trust in governments and public health institutions was a strong determinant for COVID-19 vaccine uptake in Japan. While these papers used differing methods to find determinants associated with institutional trust for vaccine uptake, the common limitation of these papers is once again analysis of national data uniquely. 
+
+The limitation of sample data from within a national boundary is observed in all the reviewed research, so isolating results rather than informing on international generalisability. To the best of the author's knowledge, this limitation is not adequately addressed in the literature. Generalisability of determinants associated with vaccine uptake for a future global pandemic response cannot be guaranteed without simultaneously analysing data from more than one country, and this critical point is a key driver in the proposed research.
+
+### Research Gaps and Technical Limitations
+
+The methodological limitations presented within the literature review may be associated with self-reported data and a national rather than an international analysis of data. While self-reported data was observed to be a standard and viable method for determining vaccination uptake, providing ready access to large datasets, isolated national data has been identified as a limitation for generalisability of findings, and so a potential area for a data-driven informed improvement of generalisability for a future global pandemic response. For example, warmer countries tend to have more social gatherings in outdoor environments while colder countries may have social gatherings indoors. Is the same social distancing guideline best practice for these very different scenarios where COVID-19 transmission is very different? This question is potentially poorly answered using an isolated national data analysis. To address this limitation, this project offers the discovery, through analysis, of prevalent features for predicting vaccine usage during the COVID-19 pandemic using datasets from Australia and from the United Kingdom. These countries were selected due to their closely linked heritages, yet different lifestyle patterns, largely as a result of their respective climates and associated cultures. The analysis of prevalent features of vaccine usage within these countries will serve as a method to generalise features that, in turn, are to be used to inform on improving a generalised response for a future pandemic that is less prone to national identity.
+
+## Data
+
+The proposed study uses survey data to analyse feature importance associated with vaccine usage during the COVID-19 pandemic. The analysis is performed with two datasets of information associated with public protective behaviour in Australia and the United Kingdom during the COVID-19 pandemic.
+
+### Imperial College London YouGov Covid 19 Behaviour Tracker Data Hub
+
+The Imperial College London YouGov Covid 19 Behaviour Tracker Data Hub^[While the repository title includes the term 'Covid 19', the associated notes within this repository adopt the term 'COVID-19'; the latter form being used for this report.] repository [@jones2020] includes cross-sectional survey data for the period of 2020 to 2022. This survey data was collected to examine public behaviour in response to the COVID-19 pandemic. The data includes demographic variables such as age, gender, and national state or region. Measures of government trust, together with indicators of protective behaviours such as vaccination uptake, are also included. Within the repository, national datasets in the form of CSV files are available. These datasets facilitate the comparative national analysis between Australia and the United Kingdom in this study.
+
+## Models
+
+Analysis of any survey data relies on the choice of models and associated model metrics. In this study, the assessment of feature importance associated with a dependent variable required a model selection strategy to be based on a comparative analysis of parametric and non-parametric ensemble methods. The machine learning models selected for this study were logistic regression, random forest and XGBoost models. For information regarding decision trees, model metrics, and feature importance calculations, please refer to Appendix A.
+
+### Logistic Regression
+
+Logistic regression models are used to obtain odds-ratios using more than one independent variable and a binomial response variable. This model is adapted by the following equation,
+
+\[\log(\frac{\pi}{1-\pi}) = \beta_{0} + \beta_{1}x_{1} + \beta_{2}x_{2} + \hdots + \beta_{n}x_{n},\]
+
+where $\pi$ indicates the probability of an event, and $\beta_{i}$ are regression coefficients associated with $x_{i}$ explanatory variables [@sperandei2014, Eqn.2]. These models include a range of advantages such as high efficiency, high interpretation, and probabilistic outputs, together with measurement of feature importance. Disadvantages of these models include overfitting introduced with data that contains high dimensionality, as maximum likelihood estimates diverge. These models are also sensitive to outliers within the data. Logistic regression models are used for fraud detection and disease prediction.
+
+### Random Forest
+
+Random forests are machine learning models that implement uncorrelated decision trees to improve prediction accuracy for both classification and regression tasks. This algorithm uses random sampling with replacement, also known as bagging, as well as featuring randomness to mitigate overfitting for data with high dimensionality. This method has several advantages including high flexibility, reduced risk of overfitting, together with feature importance being readily observable [@ibmrf]. Disadvantages with this algorithm include high computation complexity, poor interpretability, and slow prediction speeds. This model method is typically used in finance, healthcare, or areas associated with e-commerce.
+
+### XGBoost
+
+XGBoost models, or eXtreme Gradient Boosting models, are efficient machine learning algorithms for supervised learning tasks. This algorithm uses gradient boosted decision trees, an optimisation technique that uses the gradient descent method, to make weak decision trees into strong machine learning models. Advantages of this method include regularisation, which aids in mitigating overfitting issues, computational efficiency, and effective handling of missing values. However, this algorithm performs poorly with raw unstructured data such as audio and images. Despite these disadvantages, XGBoost models may still be used in a range of scenarios including malware classification, online advertisement effectiveness measures, and retail sales' prediction [@ibmxgboost].
+
+# Research Methodology and Analytical Pipeline
+
+The method selected for determining prevalent features of vaccine usage during the COVID-19 pandemic was adapted from [@ryan2025, p. 1--8]. This paper focuses on how mandates changed predictors of face mask wearing and general protective behaviours in Australia. The similarities in methodology that will be employed for the proposed project include the use of cross-sectional survey data sourced from [@jones2020], while selected machine learning models of logistic regression, random forest, and XGBoost are used to obtain feature importance profiles. These models are commonly found in feature importance analysis. 
+
+To investigate the prevalent features for predicting vaccine usage in Australia and the United Kingdom during the COVID-19 pandemic, this study used data from the YouGov COVID-19 survey. Specifically, predictive machine learning models were applied to evaluate feature importance and identify key drivers of public vaccine usage. The subsequent sections outline and justify the data preprocessing steps, the chosen machine learning models and hypertuning parameters, and the model metrics used to evaluate model performance in order to derive feature importance profiles. For reproducibility, the code associated with this study is available at [@lawrence2026].
+
+## Project Framework
+
+The outline of the project may be observed in Figure \ref{f:overview} which was developed using [@excal2026]. The steps associated with the project are explained in more detail in the following subsections.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=1.2\textwidth]{images/ProjectOverview_Excalidraw.png}
+\caption{Architectural outline of the project, created using Excalidraw.}
+\label{f:overview}
+\end{figure}
+
+## Data Preprocessing
+
+Data preprocessing is a necessary process for machine learning algorithms to obtain accurate patterns. Raw or unformatted data may introduce inaccurate or biased model predictions. Cleaning of the data is therefore required. The following data-cleaning steps were applied to the cross-sectional survey data obtained from [@jones2020]. The Australia and the United Kingdom data respectively consisted of 53833 samples and 513 variables, and 64532 samples and 528 variables.
+
+### Filtering Missing Values
+
+Data analysis should provide an informative outcome. To achieve such an outcome, chosen models could only be fitted to the downloaded Australia and United Kingdom survey data following a comprehensive data preprocessing pipeline performed in R 4.4.1. An initial phase of this pipeline included the omission of columns with over 20% of values that were missing. This phase did not extend to columns including variables relative to vaccination information since this information was significant to the research task. The filtering process used in this phase introduced a methodological limitation in that the fitted models could potentially be restricted to capturing unobservable feature interactions within the data. Furthermore, a statistical assumption was introduced in this phase associated with missing data patterns within the data. This assumption could potentially introduce selection bias and could not be explicitly treated.
+
+### Encoding and Vaccine Desirability
+
+A second pipeline phase involved variable transformations to prepare variables for model fitting. Encoding of categorical string variables into discrete numerical scales was performed in this phase. A composite 'vaccine desirability' binary index was subsequently synthesised, consolidating information regarding vaccine intent, and historical vaccination and booster uptake. For more details on which variables are used, please refer to Table \ref{t:vacdes1} in Appendix B. While this consolidation simplifies vaccination information, it introduces a conceptual limitation by potentially obscuring the distinction between psychological intent and empirical structural access. Furthermore, the consolidation assumes equal conceptual weighting between attitudes and behaviours. To prevent multicollinearity for this binary index, the variables used in the construction were subsequently removed. Due to the missingness of information regarding vaccine usage, vaccine desire was considered as a proxy indicator for vaccine usage. This is to mitigate estimation error due to heavily missing values of vaccine usage, and to use a correlated substitute to keep the dataset large. A variable for protective behaviours, to understand the linkage between vaccine desirability and protective behaviours, was equally established by employing a row-wise median calculation across protective behavioural variables.
+
+### Dummy Variables and Splitting the Data
+
+A final phase in this data preprocessing pipeline involved categorical variables being systematically converted to dummy variables using a one-hot encoding framework. For information regarding one-hot encoding, please refer to Appendix C. This transformation was critical to mesh qualitative strings into a numeric dataset, thereby ensuring the data could be parsed into the chosen machine learning models. The cleaned Australia data consisted of 25575 rows and 99 columns of data, whereas the cleaned United Kingdom data consisted of 30737 rows and 115 columns of data. The individual cleaned Australian and United Kingdom datasets were subsequently partitioned using a stratified 70:30 split into training and testing sets associated with each country. For reproducibility, a seed was set prior to the split of the data.
+
+## Analysis of Data
+
+To prevent algorithmic bias between classes of vaccine desirability, both an undersampled and an oversampled dataset were separately developed in Python 3.13.9 using the training sets independently associated with the Australian and the United Kingdom survey data. For information regarding undersampling and oversampling, please refer to Appendix D. For each country, and using the original training set together with undersampled and oversampled datasets, together with a seed set for reproducibility, simple logistic regression models were independently fitted in six instances with model evaluation metrics being simultaneously calculated. The logistic regression models were selected as a baseline due to their high interpretability, computation speed, and low overfitting due to model simplicity. The only hyperparameter selected for these models was the maximum iteration, set at 50000 such that the model coefficients for the variables would converge. The model metrics selected for this evaluation were the F1-score and ROC AUC, due to their measure of classifier performance with class imbalance within the data. This method of including undersampled and oversampled datasets provides an objective evaluation for which dataset may yield optimal performance for subsequent model fitting.
+
+## Model Development
+
+After the process to find an optimal training dataset from the comparative analysis of the undersampled, oversampled, and original datasets, model development was then initiated. This stage involved training three distinct machine learning models separately on the optimal training datasets derived for both the Australia and the United Kingdom datasets; a total of six models in all. This process equally involved a seed being set for reproducibility. To make the models required the use of Python 3.13.9 and the Optuna package, a package designed for automated hyperparameter optimisation of the models. For the optimal dataset associated with each country, the three selected models were logistic regression to perceive linear feature strength, together with random forest and XGBoost models to discern complex non-linear interactions within the data. It must be noted though that these models make assumptions with regard to the data. 
+
+The logistic regression model assumes independence of observations with no major outliers or multicollinearity being present within the data. This model type also assumes that the relationship between the log-odds of the dependent variable and the independent variables are linear. Assumptions of the random forest model include the data being an unbiased representation of the population as well as each independent variable being applicable to the prediction process. Lastly, XGBoost models assume that the data is numerical and that missing values may be present within the data. While the random forest and XGBoost models satisfy their respective assumptions, due to the data preprocessing and analysis of data phases, the logistic regression model does not conform to its assumptions as the data exhibits multicollinearity due to the introduction of dummy variables. However, the logistic regression model was used for statistical interpretability and not final predictability, and hence was deemed acceptable to use.
+
+The selected hyperparameter search spaces used for each of the six models in total may be observed in Table \ref{t:hyper1}. These hyperparameters were selected to mitigate overfitting while maximising predictive performance. Furthermore, a five-fold stratified cross-validation method was employed for each optimisation trial during model development. This method was to prevent biased evaluations by ensuring every training and validation split is representative of the data distribution.
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameters used for tuning models with the Optuna package in Python.}
+\label{t:hyper1}
+\vspace{8pt}
+\begin{tabular}{lll}
+\hline
+\textbf{Model} & \textbf{Hyperparameter} & \textbf{Suggested Value} \\
+\hline
+
+Logistic Regression & Number of Trials & 20 \\
+                    & Max Iterations & 50000 \\
+                    & Regularization Strength & (0.0001, 10.0) \\
+                    & Stratified Cross-Validation & 5 folds\\
+                    & Optimization Algorithm  & [saga, liblinear] \\
+                    & Regularization Type & [l1, l2] \\
+                    
+\hline
+
+Random Forest & Number of Trials & 50 \\
+                    & Number of Trees & (100,1000, step = 50) \\
+                    & Maximum Tree Depth & (1,20) \\
+                    & Minimum Samples to Split a Node & (2,25) \\
+                    & Minimum Samples in a Leaf Node & (1,20) \\
+                    & Stratified Cross-Validation & 5 folds \\
+\hline
+
+XGBoost & Number of Trials & 100 \\
+                    & Number of Trees & (100,1000, step = 50) \\
+                    & Maximum Tree Depth & (3,10) \\
+                    & Learning Rate & (0.01, 0.2) \\
+                    & Row Sampling Rate & (0.5, 1.0) \\
+                    & Column Sampling Rate & (0.5, 1.0)\\
+                    & Minimum Loss Reduction & (0.001, 10.0) \\
+                    & L1 Regularisation Strength & (0.001, 10.0) \\
+                    & L2 Regularisation Strength& (1.0, 10.0) \\
+                    & Stratified Cross-Validation  & 5 folds \\
+\hline
+\end{tabular}
+\end{table}
+
+
+## Model Performance and Feature Importance
+
+Model performance was subsequently evaluated on the six independent models. Given the class distribution of the dependent variable in the data, the model metrics of recall, precision, accuracy, F1-score, and ROC AUC were selected to provide a robust evaluation of the models. A comparison of the three models associated with a country was conducted, and models with optimal metrics were then selected to generate feature importance profiles. Feature importance profiling was performed for optimal models for both the Australia dataset and the United Kingdom dataset with importance scores of dummy variables grouped and averaged.
+
+Finally, a consensus rank was calculated from the optimal models' feature importance scores to construct a consensus profile of the 15 highest-ranked features. This profile was used to discuss the prevalent features for predicting vaccine usage in Australia and the United Kingdom during the COVID-19 pandemic. For information regarding the feature names allocated to variables, please refer to Appendix E.
+
+# Results
+
+The results of the analysis on the Australia and the United Kingdom YouGov survey data may be observed in the following subsections.
+
+## Exploratory Data Analysis
+
+Figure \ref{f:hist1} displays a sequential weekly distribution for vaccine desire in the dataset for Australia.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/VacDes_Aus.pdf}
+\caption{Sequential weekly bar chart for vaccine desire in the dataset for
+Australia. The week number is indexed from when the baseline of vaccination information collection commenced. Vaccine desire is a binary factor, with non-desire represented by `No', and desire represented by `Yes'. This bar chart was created in \detokenize{VacDes_Aus_1.R} in lines 1-425.}
+\label{f:hist1}
+\end{figure}
+
+A bar chart of the weekly distribution of vaccine desire is similarly shown in Figure \ref{f:hist2} for the United Kingdom data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/VacDes_UK.pdf}
+\caption{Sequential weekly bar chart for vaccine desire in the dataset for the United Kingdom. The week number is indexed from when the baseline of vaccination information collection commenced. Vaccine desire is a binary factor, with non-desire represented by `No', and desire represented by `Yes'. This bar chart was created in \detokenize{VacDes_UK_1.R} in lines 1-426.}
+\label{f:hist2}
+\end{figure}
+
+Boxplots of ages across regions or states and vaccine desire in Australia is shown in Figure \ref{f:box1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{images/AgesRegionsVacDes_Aus.pdf}
+\caption{Boxplots of ages across regions and vaccine desire in Australia. Vaccine desire is a binary factor, with non-desire represented by `No', and desire represented by `Yes'. These boxplots were created in \detokenize{VacDes_Aus_1.R} in lines 1-544.}
+\label{f:box1}
+\end{figure}
+
+Boxplots of ages across regions or states and vaccine desire in the United Kingdom is equally shown in Figure \ref{f:box2}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{images/AgesRegionsVacDes_UK.pdf}
+\caption{Boxplots of ages across regions and vaccine desire in the United Kingdom. Vaccine desire is a binary factor, with non-desire represented by `No', and desire represented by `Yes'. These boxplots were created in \detokenize{VacDes_UK_1.R} in lines 1-551.}
+\label{f:box2}
+\end{figure}
+
+A correlation plot or heatmap of the 15 highest ranked variables correlated with vaccine desire in the Australia dataset is displayed as Figure \ref{f:corr1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{images/Corrplot_VacDes_Aus.pdf}
+\caption{Heatmap of the 15 highest ranked variables correlated with vaccine desire in the dataset for Australia. This heatmap was created in \detokenize{VacDes_Aus_1.R} in lines 1-522.}
+\label{f:corr1}
+\end{figure}
+
+Similarly, a heatmap of the 15 highest ranked variables correlated with vaccine desire in the United Kingdom dataset is displayed as Figure \ref{f:corr2}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{images/Corrplot_VacDes_UK.pdf}
+\caption{Heatmap of the 15 highest ranked variables correlated with vaccine desire in the dataset for the United Kingdom. This heatmap was created in \detokenize{VacDes_UK_1.R} in lines 1-529.}
+\label{f:corr2}
+\end{figure}
+
+## Imbalance of Classes
+
+Bar charts of the frequency of the classes of vaccine desire are displayed in Figure \ref{f:imbal1} for both the Australia and the United Kingdom data.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/VaccineDes_Freq_Aus.pdf}
+    \vspace{1mm}
+    {\small (a) Australia Dataset}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/VaccineDes_Freq_UK.pdf}
+    \vspace{1mm}
+    {\small (b) United Kingdom Dataset}
+  \end{minipage}
+  \caption{Imbalance in classes for vaccine desirability before splitting into training and testing sets. These plots were created in \detokenize{VacDes_Aus_1.R} and \detokenize{VacDes_UK_1.R} in lines 1-393.}
+  \label{f:imbal1}
+\end{figure}
+
+Table \ref{t:imbal1} presents calculated model metrics for the simple logistic regression model analysis with an undersampled, oversampled and original dataset for the Australia training data.
+
+\begin{table}[H]
+\centering
+\caption{Model metrics calculated through a simple logistic regression model with data from Australia. These metrics were calculated in \detokenize{Sample_Analysis_2.ipynb}.}
+\label{t:imbal1}
+\vspace{8pt}
+\begin{tabular}{ |c|c|c| } 
+ \hline
+ Datasets & ROC AUC & F1-Score \\ \hline
+ Original & \textbf{0.8571} & \textbf{0.8508} \\ \hline
+ Oversampled & 0.8570 & 0.8243 \\ \hline
+ Undersampled & 0.8566 & 0.8226 \\
+ \hline
+\end{tabular}
+\end{table}
+
+Table \ref{t:imbal2} presents calculated model metrics for the simple logistic regression model analysis with an undersampled, oversampled and original dataset for the United Kingdom training data.
+
+\begin{table}[H]
+\centering
+\caption{Model metrics calculated through a simple logistic regression model with data from the United Kingdom. These metrics were calculated in \detokenize{Sample_Analysis_2.ipynb}.}
+\label{t:imbal2}
+\vspace{8pt}
+\begin{tabular}{ |c|c|c| } 
+ \hline
+ Datasets & ROC AUC & F1-Score \\ \hline
+ Original & \textbf{0.8954} & \textbf{0.9431} \\ \hline
+ Oversampled & 0.8949 & 0.8829 \\ \hline
+ Undersampled & 0.8924 & 0.8765 \\
+ \hline
+\end{tabular}
+\end{table}
+
+## Model Metrics
+
+Following hyperparameter tuning, the final models developed with the Australia training dataset were evaluated on an Australia testing dataset, resulting in the model metrics detailed in Table \ref{t:metric1}.
+
+\begin{table}[H]
+\centering
+\caption{Model metrics calculated for different models with the Australia data. These metrics were calculated in \detokenize{Model_LogReg_AUS_3.ipynb}, \detokenize{Model_RF_AUS_3.ipynb}, and \detokenize{Model_XGBoost_AUS_3.ipynb}.}
+\label{t:metric1}
+\vspace{8pt}
+\begin{tabular}{ |c|c|c|c| } 
+ \hline
+ Metric & Logistic Regression & Random Forest & XGBoost \\ \hline
+ Accuracy & 0.7942 & 0.8161 & \bf{0.8243} \\ \hline
+ Recall & 0.8937 & 0.9136 & \bf{0.9311} \\ \hline
+ Precision & 0.8117 & \bf{0.8249} & 0.8240 \\ \hline
+ F1-Score & 0.8507 &  0.8670 & \bf{0.8743} \\ \hline
+ AUC-ROC & 0.8573 & 0.8783 & \bf{0.8938} \\
+ \hline
+\end{tabular}
+\end{table}
+
+In much the same way, following hyperparameter tuning, the final models developed with the United Kingdom training dataset were evaluated on a United Kingdom testing dataset, resulting in the model metrics detailed in Table \ref{t:metric2}.
+
+\begin{table}[H]
+\centering
+\caption{Model metrics calculated for different models with the United Kingdom data. These metrics were calculated in \detokenize{Model_LogReg_UK_3.ipynb}, \detokenize{Model_RF_UK_3.ipynb}, and \detokenize{Model_XGBoost_UK_3.ipynb}.}
+\label{t:metric2}
+\vspace{8pt}
+\begin{tabular}{ |c|c|c|c| } 
+ \hline
+ Metric & Logistic Regression & Random Forest & XGBoost \\ \hline
+ Accuracy & 0.8993 & \bf{0.9025} & 0.9002 \\ \hline
+ Recall & 0.9765 & 0.9865 & \bf{0.9928} \\ \hline
+ Precision & \bf{0.9122} & 0.9078 & 0.9009 \\ \hline
+ F1-Score & 0.9432 &  \bf{0.9455} & 0.9446 \\ \hline
+ AUC-ROC & 0.8952 & 0.9191 & \bf{0.9302} \\
+ \hline
+\end{tabular}
+\end{table}
+
+## Feature Importance
+
+A feature importance plot of the 15 highest ranked variables from the optimal random forest model for the United Kingdom data is shown in Figure \ref{f:featrf1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/feature_RF_UK.pdf}
+\caption{Feature importance plot for the optimal random forest model developed with the United Kingdom data. This plot was created in \detokenize{Model_RF_UK_3.ipynb}.}
+\label{f:featrf1}
+\end{figure}
+
+Similarly, a feature importance plot of the 15 highest ranked variables from the optimal XGBoost model for the Australia data is shown in Figure \ref{f:featxgb1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{images/feature_XGBoost_Aus.pdf}
+\caption{Feature importance plot for the optimal XGBoost model developed with the Australia data. This plot was created in \detokenize{Model_XGBoost_AUS_3.ipynb}.}
+\label{f:featxgb1}
+\end{figure}
+
+A feature importance plot of the 15 highest ranked variables from the optimal XGBoost model for the United Kingdom data is shown in Figure \ref{f:featxgb2}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{images/feature_XGBoost_UK.pdf}
+\caption{Feature importance plot for the optimal XGBoost model developed with the United Kingdom data. This plot was created in \detokenize{Model_XGBoost_UK_3.ipynb}.}
+\label{f:featxgb2}
+\end{figure}
+
+Following the generation of feature importance profiles, a consensus feature importance plot from the optimal models developed from the Australia and the United Kingdom data is displayed in Figure \ref{f:consfeat1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{images/consensus_feature_models.pdf}
+\caption{Consensus feature importance plot for the optimal models developed with the Australia and the United Kingdom data. Consensus ranking provides the 15 highest ranked variables associated with feature importance. This plot was created in \detokenize{FeatureImportance_Analysis_4.ipynb}.}
+\label{f:consfeat1}
+\end{figure}
+
+# Discussion
+
+Through exploratory data analysis of the cleaned dataset, initial findings on vaccine desire may be identified. Figure \ref{f:hist1} displays a bar chart of vaccine desire as a function of week number in Australia, commencing at the baseline of vaccination information collection. This bar chart illustrates that during the mid-pandemic period, a significant portion of the Australian population exhibited vaccine non-desire, while a pronounced shift towards vaccine desire occurred during the later stages of the pandemic. The increase in vaccine desire in the later stages of the pandemic is potentially due to an increased restriction of access to public and private spaces in addition to the risk perception associated with COVID-19. Figure \ref{f:hist2} illustrates the temporal distribution of vaccine desire in the United Kingdom, beginning at the baseline of vaccination information collection. This figure depicts a substantial majority of the United Kingdom population demonstrating vaccine desire, with only a small proportion exhibiting non-desire during both the initial and later stages of the pandemic. A potential reason for higher vaccine desire during the pandemic may be due to a higher prevalence of COVID-19 in the United Kingdom, and an increased population and so risk perception.
+
+The distribution of vaccine desire in different states or regions of Australia and the United Kingdom may be observed in Figures \ref{f:box1} and \ref{f:box2}. These figures reveal similar findings with the median age of those who desired a vaccine being greater than that of those who did not desire the vaccine. This is likely due to older individuals with age-related weaker immune systems having a greater fear of COVID-19. A similar age-based disparity of the vaccine was reported in the research article [@pijpers2023, p. 1], which noted higher uptake in older age groups. It may equally be observed in Figures \ref{f:box1} and \ref{f:box2} that the capital cities in both Australia and the United Kingdom had the lowest median age for people with no vaccine desire. A potential reason for this observation is that the capital cities typically contain a younger demographic of individuals who demonstrate higher rates of vaccine hesitancy, with potential ambivalence to the pandemic as financial and employment issues take precedence.
+
+The correlation analysis of independent variables with the dependent variable of vaccine desire may be observed in Figures \ref{f:corr1} and \ref{f:corr2}. For information regarding correlation, please refer to Appendix F. Figure \ref{f:corr1} shows that the most negatively correlated variable in the data for Australia is that associated with no trust at all in the vaccine, with a value of -0.37. This correlation implies that vaccine desire has a direct relationship with trust in the vaccine. This finding is similarly found in the United Kingdom data, with Figure \ref{f:corr2} showing vaccine desire with a slightly larger negative correlation of -0.45, indicating a slightly more positive direct relationship with trust in the vaccine. 
+
+Figures \ref{f:corr1} and \ref{f:corr2} indicate that, for both the Australia dataset and the United Kingdom dataset, the most positive correlated variable to vaccine desire was vaccine health side effects, with a value of 0.31 and 0.32 respectively. This correlation indicates that vaccine desire has a positive relationship to vaccine health side effects, which in turn implies that individuals with a higher desire to get vaccinated are more worried about the potential side effects of vaccination.
+
+The observed extremes, or most negative and most positive correlations, indicate correlation alignment of the two datasets for the dependent variable of vaccine desire. For the correlations within these extreme values, according to Figures \ref{f:corr1} and \ref{f:corr2}, correlation alignment is observed for common independent variables across the datasets to suggest robustness and generalisability across the datasets.
+
+Through data cleaning and exploratory data analysis, the underlying class imbalance was perceived for the variable of vaccine desire; this class imbalance being observed in Figure \ref{f:imbal1} for both datasets. This imbalance is likely due to a larger number of the population wanting to be safe against COVID-19 through vaccination. As a class imbalance was perceived for the data, an analysis using undersampled and oversampled techniques was used. This analysis employed the use of a logistic regression with the original and undersampled and oversampled datasets. The model metrics recorded from the analysis of both the Australia dataset and United Kingdom dataset, shown in Tables \ref{t:imbal1} and \ref{t:imbal2} respectively, indicate the original dataset being optimal for learning relationships and patterns required for predictions.
+
+With the original dataset being selected, logistic regression, random forest, and XGBoost models were developed using the training data for both the Australia and the United Kingdom datasets. After model development with hyperparameter tuning, a testing set was used to calculate model metrics. The model metrics computed are shown in Tables \ref{t:metric1} and \ref{t:metric2} respectively. In Table \ref{t:metric1}, the optimal model is observed to be the XGBoost model for the Australia dataset. For the United Kingdom dataset, Table \ref{t:metric2} shows that the optimal models are the random forest model and the XGBoost model. The three optimal models indicated were then selected to generate the feature importance plots shown in Figures \ref{f:featrf1}, \ref{f:featxgb1}, and \ref{f:featxgb2}.
+
+At a glance, Figures \ref{f:featxgb1} and \ref{f:featxgb2} demonstrate similar important features being captured by the XGBoost model, with the most important feature being trust in the vaccine. The feature importance of trust in the vaccine is a similar finding to that found in [@yuan2024, p.1] where vaccine confidence is related to vaccination uptake. On the other hand, Figure \ref{f:featrf1} shows that worry, associated with the health side effects of the vaccine, is the most important feature for determining vaccine desire.
+
+The feature importance scores calculated for the optimal models were subsequently ranked using a consensus score as shown in Figure \ref{f:consfeat1}. This figure was used to generalise prevalent features for both the Australia and the United Kingdom datasets for determining vaccine desire. The most prevalent feature is trust in the vaccine, with additional vaccine-related features equally being observed as important features associated with vaccine desire. It must be noted that fear of contracting COVID-19, and the perception of COVID-19 severity, were also important features for determining vaccine desire. Notable other  important features for determining vaccine desire include the pandemic week number, and an individual's age and weight. The former is potentially linked to perceived disease severity, but also to ongoing public access restrictions. The latter are potentially linked to perceived disease severity associated with personal health. Several of the features identified from Figure \ref{f:consfeat1} aligned with the literature, notably age and perceived COVID-19 severity. This alignment suggests findings from national studies may indeed possess acceptable generalisability for a future pandemic response in other countries as well as the country under study.
+
+To establish inferences on vaccine usage in Australia and in the United Kingdom, a vaccine desire variable was considered as an alternative indicator. Consequently, as the prevalent features of vaccine desire have been quantified, these insights may be used for determining vaccine usage. From Figure \ref{f:consfeat1}, it is determined that vaccine-related features are prominent features for vaccine usage. As such, it is recommended to health authorities to publicly announce accurate information on vaccine efficacy and evidence of the absence of side effects with the COVID-19 vaccine. Furthermore, from Figures \ref{f:box1} and \ref{f:box2}, it is recommended to target a younger audience. From Figure \ref{f:consfeat1}, it is recommended to consider various options to allow a larger percentage of the population to be vaccinated. An example of a simple yet highly effective option is to merely increase the number of vaccination facilities during a pandemic. It is noted that the week number was perceived to be a prevalent feature for vaccine usage. From Figures \ref{f:hist1} and \ref{f:hist2}, both early and mid-stages of the pandemic cycle are recommended for vaccination promotion, as a simple potential method to increase vaccine usage. 
+
+## Future Work
+
+A limitation of the current analysis is the reliance on the synthesised proxy variable, namely vaccine desire, due to data sparsity. While this variable was effective for the analysis, potential bias may have nevertheless been introduced. Future work should incorporate actual vaccination usage data from an alternate source to mitigate potential bias and so validate these findings. 
+
+Another limitation of this analysis is that variables outside the scope of the survey data, including healthcare expenditure capacity, for example, may have the potential to be important variables for determining vaccine usage. For instance, a limited healthcare expenditure capacity could restrict vaccine access, and so increase desirability in order to protect the individual within a population. To improve the analysis through a more robust and general validation process, national and regional data associated with socioeconomic factors should be included.
+
+Australian and United Kingdom datasets on public behaviour during the COVID-19 pandemic have been used in this study to inform on improving the generalisability of a future pandemic response. To provide a more robust approach to generalisation that may improve effectiveness of a pandemic response, future effort should be placed on further national and regional dataset inclusion. Such examples could include datasets associated with less developed countries and non-English-speaking countries to provide a more generalised and so robust insight into the prevalent features of vaccine usage during COVID-19. Such inclusions, beyond Australia and the United Kingdom, should further inform on improving generalisability to potentially provide a more effective future pandemic response that remains robust against more than the influences of culture and climate chosen for analysis within this study. 
+
+Finally, metrics associated with feature importance measures, beyond MDI and normalised gain chosen for this study, could provide additional information relative to providing a more effective pandemic response. An example metric is the Shapley Additive exPlanations value (SHAP value) that enables an understanding of the average impact magnitude on model predictions. This value may indicate the contribution associated with a single feature to vaccine usage. The SHAP value may therefore be used to inform in greater detail, to develop and refine an effective future pandemic response based on individual feature contributions.
+
+
+# Conclusion
+
+The study proposed in this report has investigated the prevalent features for determining vaccine usage during COVID-19 in Australia and in the United Kingdom. This investigation has applied typically used machine learning models to cross-sectional survey data from Australia and from the United Kingdom to generate feature importance profiles. The findings of the investigation suggest that vaccine-related features were prevalent for determining vaccine usage in Australia and in the United Kingdom. Furthermore, the findings underline the importance of public promotion of vaccine efficacy along with the absence of vaccine side effects to a younger audience during early and mid-stage periods of the pandemic. This age cohort was observed to be that which was the most hesitant to use the vaccine, and so the cohort most likely to undermine the effectiveness of a future global pandemic response.
+
+While previous studies have been limited in investigating determinants of vaccination uptake through national survey data alone, the findings of this bi-national study do align with national trends. This alignment suggests that national trends may indeed be used as guidance for a future global pandemic response. Notwithstanding, a potential limitation found from this bi-national study is that while the influence of climate and culture was observed for vaccine usage, the influence is suggested as being smaller than that which could be potentially observed between countries associated with differing levels of economic development, or differing first languages. Individuals of a less developed country may be more willing to accept vaccine side effects than those from a developed country. A second limitation of the study is that associated with the feature engineering of the vaccine desire variable and the reliance on just two national survey datasets. The creation of the vaccine desire variable may have potentially introduced misclassification bias. Together, these limitations may limit generalisability of the developed models in a global sense. Accordingly, future research should incorporate a diverse range of national survey datasets and include vaccination usage data from a secondary source to enhance the robustness of developed models. This process would offer more informed findings to provide improved generalisability for a future global pandemic response.
+
+# Acknowledgements
+
+I acknowledge that some of this template is adapted from an old University of Adelaide Latex report template. Furthermore, I acknowledge parts of the code in [@lawrence2026] used help from Google AI and have been commented where applicable. In addition to this point, the use of [@excal2026] was used to create an architectural outline of the project.
+
+# References
+
+<div id="refs"></div>
+
+\newpage
+
+# Statistical Appendix
+
+## Appendix A: Models
+
+### Decision Trees
+
+Decision trees are hierarchical tree structures used for classification and regression tasks [@ibmdt]. This algorithm breaks a dataset into subsets by splitting features, using certain thresholds to create nodes. Split features may be further split to result in leaf nodes that contain outcomes with no further splitting possible.
+
+The thresholds for splitting the features are selected by a measure of the `cleanest' and largest homogeneous separation of the dependent variable. This measure is an impurity metric and quantifies the mix of different classes within a node. The types of impurity metrics are the Gini impurity, or entropy. The Gini impurity is calculated by,
+\[\text{Gini Impurity} = 1 - \sum^{n}_{i = 1}p_{i}^{2},\]
+where $p_{i}$ is the probability of class $i$. This metric calculates the probability that a randomly chosen element from a node would be incorrectly labelled if assigned by class probability. On the other hand, entropy is calculated by,
+\[\text{Entropy} = -\sum^{n}_{i = 1}p_{i}\log_{2}(p_{i}),\]
+where $p_{i}$ is the proportion of class $i$ in the node. This metric calculates the uncertainty in node class distribution.
+
+### Model Metrics
+
+A quantitative measure to evaluate performance of a model is to use model metrics [@varoquaux2023, p.602--604]. In this study, the model metrics that will be used include recall, precision, accuracy, F1, and AUC of ROC curves. These classification model metric scores range from 0 to 1, with 1 indicating model optimal performance. 
+
+#### Recall
+
+Recall, also known as sensitivity, identifies the true positive rate with relevant positive instances within a dataset, and is expressed by the following equation,
+
+\[ \text{Recall} = \frac{\text{True Positive (TP)}}{\text{True Positive (TP)} + \text{False Negative (FN)}}.\]
+
+#### Precision
+
+Precision may also be calculated to measure the accuracy of the positive predictions, to minimise false positives within a dataset. Precision is shown by,
+
+\[\text{Precision} = \frac{\text{True Positive (TP)}}{\text{True Positive (TP)} + \text{False Positive (FP)}}.\]
+
+#### Accuracy
+
+Accuracy may be computed to distinguish the proportion of correct predictions made by a model, and is conveyed by the following equation,
+
+\[\text{Accuracy} = \frac{\text{True Positive (TP)} + \text{True Negative (TN)}}{\text{True Positive (TP)}+ \text{True Negative (TN)} + \text{False Positive (FP)} + \text{False Negative (FN)}}.\]
+
+#### F1-Score
+
+For classification models, a F1-score may be calculated to evaluate models with imbalanced classes. This score is given by the following,
+
+\[\text{F1} = 2\times\frac{\text{Precision}\times\text{Recall}}{\text{Precision}+\text{Recall}}.\]
+
+#### ROC AUC
+
+Lastly, a ROC curve, or Receiver Operating Characteristic curve, may be processed, and an AUC, or Area Under the Curve, evaluation may be calculated. A ROC curve is an important performance measurement for evaluating binary classification models, as it graphs the true positive rate against the false positive rate for all possible threshold levels.
+
+### Feature Importance of Models
+
+Feature importance is a quantitative measure to determine the contribution of each independent variable to the predictive process of a machine learning model. While the measure indicates model trust associated with a variable, the measure itself is calculated both as a function of the chosen model and indeed as a function of the internal processes associated with the chosen model itself.
+
+#### Feature Importance for Logistic Regression
+
+A standard method for calculating feature importance for a logistic regression model (with L1 regularisation) is to use the associated coefficients of the model [@saarela2021,p.2]. With logistic regression models being probabilistic, calculating feature importance is not limited to this method. Other methods include the determination of significant variables via p-values and confidence intervals [@biswas2025, p.1], the odds-ratio of a feature, and the technique of permutation importance [@geeks2025].
+
+#### Feature Importance for Random Forest
+
+The standard method for calculating feature importance of random forest models is to use the Mean Decrease in Impurity (MDI). This method calculates the sum of the gain associated with all splits performed along a given variable [@scornet2021,p.1--2]. However, this method does pose a limitation in that it favours variables associated with a range of unique data values, as these variables provide more splitting opportunities to make larger decision trees.
+
+#### Feature Importance for XGBoost
+
+For this analysis, the feature importance associated with XGBoost models will use the 'Gain' metric. Gain quantifies an average improvement in model performance contributed by a feature across all splits in which that
+feature was used [@chang2025,p.5].
+
+## Appendix B: Vaccine Desire
+
+The list of variables used for the creation of vaccine desire is given in Table \ref{t:vacdes1}. The '$*$' in the variable name indicates variation within the corresponding variable. For example, vac12_1, vac12_2, vac12_3 would all be considered as variations within the variable named vac12\detokenize{_*}.
+
+\begin{table}[ht!]
+\scriptsize
+\centering
+\caption{Variables used in the synthesis of vaccine desire. The `*' in the variable name indicates variation within the corresponding variable.}
+\label{t:vacdes1}
+\vspace{8pt}
+\begin{tabular}{ |c|c| } 
+ \hline
+ Variable Name & Description of Variable \\ \hline
+ vac12\detokenize{_*} & Potential reasons to be unable to be vaccinated \\ \hline
+ av\detokenize{*} & Concerns regarding the vaccine \\ \hline
+ vac12\detokenize{_}booster\detokenize{_*} & Potential reasons for not getting COVID-19 booster or a third dose \\ \hline
+ r1\detokenize{_*} & Thoughts on whether COVID-19 vaccine will protect yourself or others against COVID-19\\ \hline
+ vac\detokenize{_*} & If the vaccine was available in a certain time, would you get it?\\ \hline
+ combi\detokenize{_}vac & Willingness to get a vaccine that combines vaccination against both COVID-19 and influenza\\ \hline
+ childvac & Willingness to get your child vaccinated\\
+ \hline
+\end{tabular}
+\end{table}
+
+## Appendix C: One-Hot Encoding
+
+Survey data that includes categorical variables may need conversion to a binary format as numerical values are needed to develop machine learning models. For an example regarding one-hot encoding, please refer to [@james2021,p.83--87]. 
+
+## Appendix D: Undersampling and Oversampling Techniques
+
+Data-adjustment techniques are required for remediating class imbalance in datasets. Examples of these techniques include undersampling to reduce the majority class and oversampling to increase the minority class [@mohammed2020, p.244]. The revision of class imbalance is essential as classification models may be biased towards majority classes, may ignore patterns within the data, or may introduce both issues together.
+
+## Appendix E: Feature Names
+
+The description in alphabetical order of feature names allocated to variables is given in Table \ref{t:vacdes2}.
+\begin{landscape}
+
+\begin{table}[ht!]
+\scriptsize
+\centering
+\caption{The description in alphabetical order of the feature names allocated to variables.}
+\label{t:vacdes2}
+\vspace{8pt}
+\begin{tabular}{ |c|c| } 
+ \hline
+ Feature Name & Description of Variable \\ \hline
+ Age & The age of the respondent. \\ \hline
+ Belief in Vaccine Effectiveness & Belief that getting vaccinated will protect respondent or others.\\ \hline
+ Belief Vaccine Will Protect Me & Belief that getting vaccinated will protect respondent. \\ \hline
+ Belief Vaccine Will Protect Others & Belief that getting vaccinated will protect others. \\ \hline
+ COVID-19 Life Impact & Respondent's life has been greatly affected by COVID-19. \\ \hline
+ Difficulty Getting Vaccinated & Binary variable associated with whether respondent has a compelling reason for not getting vaccinated. \\ \hline
+ Don't Know Which Vaccine To Trust & When asked for which vaccine the respondent trusts, respondent answered that they don't know. \\ \hline
+ Don't Trust Any Vaccines & When asked for which vaccine the respondent trusts, respondent answered none of the above.\\ \hline
+ Employment Status & The employment status of respondent.\\ \hline
+ Health Improvement & Respondent belief that it is important to carry out activities which will improve respondent's health. \\ \hline
+ Life Satisfaction & Respondent's Cantril ladder response. \\ \hline
+ Mandatory Vaccines for Key Workers & Respondent's binary answer to whether key workers or adults should be vaccinated. \\ \hline
+ No Confidence in NHS COVID-19 Response & Respondent answered no confidence at all in the NHS to respond to a COVID-19 outbreak in the UK.\\ \hline
+ Not At All Trust in Vaccine & Respondent has no trust at all in the vaccine.\\ \hline
+ Peer Vaccination Intent & Proportion of respondent's family and friends intending to vaccinate. \\ \hline
+ Perceived COVID-19 Danger & Respondent's perceived danger of and susceptibility to COVID-19. \\ \hline
+ Perceived COVID-19 Severity & Respondent's perceived severity of COVID-19 to personal health.\\ \hline
+ Perceived Infection Risk & Respondent's perceived susceptibility to COVID-19.\\ \hline
+ Physical Contact with Others & Number of people with whom the respondent has been in contact (not including people in the respondent's household).\\ \hline
+ Protective Behaviours & Respondent's participation in adopting protective behaviours such as wearing face masks. \\ \hline
+ Protective Health Behaviours &  Respondent's participation in adopting protective behaviours such as wearing face masks.\\ \hline
+ Size of Household & Number of people in the respondent's household. \\ \hline
+ Trust by Vaccine Type & Respondent's most trusted vaccine type (none or all vaccine types are also included as a response). \\ \hline
+ Trust in Government Vaccine Efficacy & Respondent's belief that the government health authorities will provide an effective COVID-19 vaccine.\\ \hline
+ Trust in Pfizer Vaccine & Whether respondent's most trusted vaccine is the Pfizer vaccine. \\ \hline
+ Trust in Vaccine & Respondent's trust in the vaccine. \\ \hline
+ Unsure If Friends/Family Will Vaccinate & Respondent answered not sure to whether friends or family will get vaccinated.\\ \hline
+ Used Hand Sanitiser & Respondent's use of hand sanitiser. \\ \hline
+ Vaccine Health Side Effects & Respondent worried about potential side effects of the vaccine. \\ \hline
+ Very Much Trust in Vaccine & Respondent answered that they very much trust the vaccine.\\ \hline
+ Very Willing To Self-Isolate & Respondent answered that they are very willing to self-isolate if they were advised by a healthcare professional or public health authority.\\ \hline
+ Week Number & The week number since the baseline vaccination information was recorded.\\ \hline
+ Weight & The weight of the respondent. \\ \hline
+ Willingness to Isolate (Advised) & Whether the respondent is willing to self-isolate when advised by a healthcare professional or public health authority.\\ \hline
+ Willingness to Isolate (Symptomatic) & Whether the respondent will isolate for 7 days when feeling unwell or with symptoms.\\ \hline
+ Worn Face Mask In Supermarket & Whether the respondent has worn a face mask in the supermarket. \\ \hline
+ Worn Face Mask Outside & Whether the respondent has worn a face mask outside their home. \\ \hline
+ Worry About Catching COVID-19 & How worried the respondent is about getting COVID-19. \\ \hline
+\end{tabular}
+\end{table}
+
+\end{landscape}
+
+## Appendix F: Correlation
+
+A correlation is a standard method to investigate the strength and direction of a relationship between variables. This method may be used to help identify patterns or future outcomes within a dataset. The Pearson's correlation coefficient is calculated through the equation [@dendukuri2005, p. 3--4] as,
+\[r_{p} = \frac{\sum^N_{i=1}(x_{i} - \bar{x})(y_{i} - \bar{y})}{\sqrt{\sum^N_{i=1}(x_{i} - \bar{x})^{2}\sum^N_{i=1}(y_{i} - \bar{y})^{2}}},\]
+where $x_{i}$ and $y_{i}$ are values of variables in the data, $\bar{x}$ and $\bar{y}$ are sample means of variables, and  $N$ is the number of individuals in the sample. The coefficient values range from -1 to 1, with respective stronger negative or positive correlation indicated by increased displacement from 0. This coefficient is used to measure the strength of linear relationships, and so is practical for inclusion in heatmaps.
