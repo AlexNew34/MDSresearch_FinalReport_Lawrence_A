@@ -130,9 +130,9 @@ Data preprocessing is a necessary process for machine learning algorithms to obt
 
 Data analysis should provide an informative outcome. To achieve such an outcome, chosen models could only be fitted to the downloaded Australia and United Kingdom survey data following a comprehensive data preprocessing pipeline performed in R 4.4.1. An initial phase of this pipeline included the omission of columns with over 20% of values that were missing. This phase did not extend to columns including variables relative to vaccination information since this information was significant to the research task. The filtering process used in this phase introduced a methodological limitation in that the fitted models could potentially be restricted to capturing unobservable feature interactions within the data. Furthermore, a statistical assumption was introduced in this phase associated with missing data patterns within the data. This assumption could potentially introduce selection bias and could not be explicitly treated.
 
-### Encoding and Vaccine Desirability
+### Encoding and Vaccine Desire
 
-A second pipeline phase involved variable transformations to prepare variables for model fitting. Encoding of categorical string variables into discrete numerical scales was performed in this phase. A composite 'vaccine desirability' binary index was subsequently synthesised, consolidating information regarding vaccine intent, and historical vaccination and booster uptake. For more details on which variables are used, please refer to Table \ref{t:vacdes1} in Appendix B. While this consolidation simplifies vaccination information, it introduces a conceptual limitation by potentially obscuring the distinction between psychological intent and empirical structural access. Furthermore, the consolidation assumes equal conceptual weighting between attitudes and behaviours. To prevent multicollinearity for this binary index, the variables used in the construction were subsequently removed. Due to the missingness of information regarding vaccine usage, vaccine desire was considered as a proxy indicator for vaccine usage. This is to mitigate estimation error due to heavily missing values of vaccine usage, and to use a correlated substitute to keep the dataset large. A variable for protective behaviours, to understand the linkage between vaccine desirability and protective behaviours, was equally established by employing a row-wise median calculation across protective behavioural variables.
+A second pipeline phase involved variable transformations to prepare variables for model fitting. Encoding of categorical string variables into discrete numerical scales was performed in this phase. A composite 'vaccine desire' binary index was subsequently synthesised, consolidating information regarding vaccine intent, and historical vaccination and booster uptake. For more details on which variables are used, please refer to Table \ref{t:vacdes1} in Appendix B. While this consolidation simplifies vaccination information, it introduces a conceptual limitation by potentially obscuring the distinction between psychological intent and empirical structural access. Furthermore, the consolidation assumes equal conceptual weighting between attitudes and behaviours. To prevent multicollinearity for this binary index, the variables used in the construction were subsequently removed. Due to the missingness of information regarding vaccine usage, vaccine desire was considered as a proxy indicator for vaccine usage. This is to mitigate estimation error due to heavily missing values of vaccine usage, and to use a correlated substitute to keep the dataset large. A variable for protective behaviours, to understand the linkage between vaccine desire and protective behaviours, was equally established by employing a row-wise median calculation across protective behavioural variables.
 
 ### Dummy Variables and Splitting the Data
 
@@ -140,7 +140,7 @@ A final phase in this data preprocessing pipeline involved categorical variables
 
 ## Analysis of Data
 
-To prevent algorithmic bias between classes of vaccine desirability, both an undersampled and an oversampled dataset were separately developed in Python 3.13.9 using the training sets independently associated with the Australian and the United Kingdom survey data. For information regarding undersampling and oversampling, please refer to Appendix D. For each country, and using the original training set together with undersampled and oversampled datasets, together with a seed set for reproducibility, simple logistic regression models were independently fitted in six instances with model evaluation metrics being simultaneously calculated. The logistic regression models were selected as a baseline due to their high interpretability, computation speed, and low overfitting due to model simplicity. The only hyperparameter selected for these models was the maximum iteration, set at 50000 such that the model coefficients for the variables would converge. The model metrics selected for this evaluation were the F1-score and ROC AUC, due to their measure of classifier performance with class imbalance within the data. This method of including undersampled and oversampled datasets provides an objective evaluation for which dataset may yield optimal performance for subsequent model fitting.
+To prevent algorithmic bias between classes of vaccine desire, both an undersampled and an oversampled dataset were separately developed in Python 3.13.9 using the training sets independently associated with the Australian and the United Kingdom survey data. For information regarding undersampling and oversampling, please refer to Appendix D. For each country, and using the original training set together with undersampled and oversampled datasets, together with a seed set for reproducibility, simple logistic regression models were independently fitted in six instances with model evaluation metrics being simultaneously calculated. The logistic regression models were selected as a baseline due to their high interpretability, computation speed, and low overfitting due to model simplicity. The only hyperparameter selected for these models was the maximum iteration, set at 50000 such that the model coefficients for the variables would converge. The model metrics selected for this evaluation were the F1-score and ROC AUC, due to their measure of classifier performance with class imbalance within the data. This method of including undersampled and oversampled datasets provides an objective evaluation for which dataset may yield optimal performance for subsequent model fitting.
 
 ## Model Development
 
@@ -162,9 +162,9 @@ The selected hyperparameter search spaces used for each of the six models in tot
 
 Logistic Regression & Number of Trials & 20 \\
                     & Maximum Iterations & 50000 \\
-                    & Regularization Strength & (0.0001, 10.0) \\
+                    & Regularisation Strength & (0.0001, 10.0) \\
                     & Optimization Algorithm  & [saga, liblinear] \\
-                    & Regularization Type & [l1, l2] \\
+                    & Regularisation Type & [l1, l2] \\
                     
 \hline
 
@@ -220,7 +220,7 @@ A bar chart of the weekly distribution of vaccine desire is similarly shown in F
 \label{f:hist2}
 \end{figure}
 
-Boxplots of ages across regions or states and vaccine desire in Australia is shown in Figure \ref{f:box1}.
+Boxplots of ages across regions or states and vaccine desire in Australia are shown in Figure \ref{f:box1}.
 
 \begin{figure}[H]
 \centering
@@ -229,7 +229,7 @@ Boxplots of ages across regions or states and vaccine desire in Australia is sho
 \label{f:box1}
 \end{figure}
 
-Boxplots of ages across regions or states and vaccine desire in the United Kingdom is equally shown in Figure \ref{f:box2}.
+Boxplots of ages across regions or states and vaccine desire in the United Kingdom are equally shown in Figure \ref{f:box2}.
 
 \begin{figure}[H]
 \centering
@@ -275,7 +275,7 @@ Bar charts of the frequency of the classes of vaccine desire are displayed in Fi
     \vspace{1mm}
     {\small (b) United Kingdom Dataset}
   \end{minipage}
-  \caption{Imbalance in classes for vaccine desirability before splitting into training and testing sets. These plots were created in \detokenize{VacDes_Aus_1.R} and \detokenize{VacDes_UK_1.R} in lines 1-393.}
+  \caption{Imbalance in classes for vaccine desire before splitting into training and testing sets. These plots were created in \detokenize{VacDes_Aus_1.R} and \detokenize{VacDes_UK_1.R} in lines 1-393.}
   \label{f:imbal1}
 \end{figure}
 
@@ -417,7 +417,7 @@ To establish inferences on vaccine usage in Australia and in the United Kingdom,
 
 A limitation of the current analysis is the reliance on the synthesised proxy variable, namely vaccine desire, due to data sparsity. While this variable was effective for the analysis, potential bias may have nevertheless been introduced. Future work should incorporate actual vaccination usage data from an alternate source to mitigate potential bias, and so validate these findings. 
 
-Another limitation of this analysis is that variables outside the scope of the survey data, including healthcare expenditure capacity, for example, may have the potential to be important variables for determining vaccine usage. For instance, a limited healthcare expenditure capacity could restrict vaccine access, and so increase desirability in order to protect the individual within a population. To improve the analysis through a more robust and general validation process, national and regional data associated with socioeconomic factors should be included.
+Another limitation of this analysis is that variables outside the scope of the survey data, including healthcare expenditure capacity, for example, may have the potential to be important variables for determining vaccine usage. For instance, a limited healthcare expenditure capacity could restrict vaccine access, and so increase desire in order to protect the individual within a population. To improve the analysis through a more robust and general validation process, national and regional data associated with socioeconomic factors should be included.
 
 The Australian and the United Kingdom datasets on public behaviour during the COVID-19 pandemic have been used in this study to inform on improving the generalisability of a future pandemic response. To provide a more robust approach to generalisation that may improve effectiveness of a pandemic response, future effort should be placed on further national and regional dataset inclusion. Such examples could include datasets associated with less developed countries and non-English-speaking countries to provide a more generalised and so robust insight into the prevalent features of vaccine usage during COVID-19. Such inclusions, beyond Australia and the United Kingdom, should further inform on improving generalisability to potentially provide a more effective future pandemic response that remains robust against more than the influences of culture and climate chosen for analysis within this study. 
 
